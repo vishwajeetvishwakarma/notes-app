@@ -31,11 +31,15 @@ apiClient.interceptors.response.use(
   },
   (error) => {
     if (error.response?.status === 401) {
-      // Token expired or invalid, logout user
-      useAuthStore.getState().logout();
-      // Redirect to login page
-      if (typeof window !== 'undefined') {
-        window.location.href = '/auth/signin';
+      // Only logout and redirect if this is not a login attempt
+      const isLoginAttempt = error.config?.url?.includes('/auth/login');
+      if (!isLoginAttempt) {
+        // Token expired or invalid, logout user
+        useAuthStore.getState().logout();
+        // Redirect to login page
+        if (typeof window !== 'undefined') {
+          window.location.href = '/auth/signin';
+        }
       }
     }
     return Promise.reject(error);

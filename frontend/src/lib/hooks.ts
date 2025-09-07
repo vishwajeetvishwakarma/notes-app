@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { authAPI, notesAPI } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
 import { useNotesStore } from '@/store/notesStore';
-import { UpdateNoteData } from '@/types';
+import { UpdateNoteData, LoginCredentials } from '@/types';
 
 // Auth hooks
 export const useLogin = () => {
@@ -11,9 +11,17 @@ export const useLogin = () => {
 
   return useMutation({
     mutationFn: authAPI.login,
-    onSuccess: async (data) => {
-      // Get user info after successful login
-      const user = await authAPI.getCurrentUser();
+    onSuccess: (data, variables) => {
+      // Create user object from login credentials
+      const user = {
+        user_id: 'pending', // Will be updated when we fetch user details
+        user_name: variables.user_email.split('@')[0],
+        user_email: variables.user_email,
+        created_on: new Date().toISOString(),
+        last_update: new Date().toISOString(),
+      };
+      
+      // Store the user and token immediately
       login(user, data.access_token);
       queryClient.invalidateQueries({ queryKey: ['user'] });
     },
